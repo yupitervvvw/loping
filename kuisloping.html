@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kuis PBO - Looping & Percabangan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6dd5fa, #2980b9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      color: #333;
+    }
+    .quiz-container {
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      width: 500px;
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    .question {
+      font-size: 18px;
+      margin: 15px 0;
+    }
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .answers button:hover {
+      background: #2980b9;
+    }
+    .answers button.correct {
+      background: #2ecc71 !important;
+    }
+    .answers button.wrong {
+      background: #e74c3c !important;
+    }
+    #next-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #27ae60;
+      color: white;
+      cursor: pointer;
+      display: none;
+    }
+    #score {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    #highscore {
+      font-size: 18px;
+      margin-top: 10px;
+      color: #8e44ad;
+      font-weight: bold;
+    }
+    #timer {
+      font-size: 18px;
+      font-weight: bold;
+      color: #e67e22;
+      margin-top: 10px;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Kuis PBO: Looping & Percabangan</h1>
+    <div id="quiz">
+      <div class="question" id="question">Pertanyaan akan muncul di sini</div>
+      <div class="answers" id="answer-buttons"></div>
+      <div id="timer">Waktu: <span id="time">15</span> detik</div>
+      <button id="next-btn">Pertanyaan Selanjutnya ➡️</button>
+      <div id="score"></div>
+      <div id="highscore"></div>
+    </div>
+  </div>
+
+  <script>
+    // ================== Soal ==================
+    let questions = [
+      {question: "Perulangan FOR cocok digunakan ketika...", answers: [
+        {text:"Jumlah perulangan tidak diketahui", correct:false},
+        {text:"Jumlah perulangan sudah pasti/ditentukan", correct:true},
+        {text:"Hanya untuk perulangan bersarang", correct:false},
+        {text:"Harus menggunakan switch", correct:false}
+      ]},
+      {question: "Perbedaan utama WHILE dan DO..WHILE adalah...", answers: [
+        {text:"WHILE selalu jalan minimal sekali", correct:false},
+        {text:"DO..WHILE selalu jalan minimal sekali", correct:true},
+        {text:"WHILE tidak butuh kondisi", correct:false},
+        {text:"DO..WHILE tidak bisa pakai increment", correct:false}
+      ]},
+      {question: "Percabangan untuk banyak pilihan nilai tetap lebih cocok pakai...", answers: [
+        {text:"if-else", correct:false},
+        {text:"while", correct:false},
+        {text:"switch-case", correct:true},
+        {text:"nested loop", correct:false}
+      ]},
+      {question: "Jika ingin memeriksa syarat bertingkat, digunakan...", answers: [
+        {text:"for loop", correct:false},
+        {text:"nested if", correct:true},
+        {text:"do..while", correct:false},
+        {text:"increment", correct:false}
+      ]},
+      {question: "Output dari for(int i=1; i<=3; i++){System.out.print(i);} adalah...", answers: [
+        {text:"123", correct:true},
+        {text:"0123", correct:false},
+        {text:"111", correct:false},
+        {text:"321", correct:false}
+      ]},
+      {question: "Apa yang terjadi jika kondisi while selalu TRUE tanpa increment?", answers: [
+        {text:"Program berhenti otomatis", correct:false},
+        {text:"Terjadi infinite loop", correct:true},
+        {text:"Error di compiler", correct:false},
+        {text:"Loop hanya sekali", correct:false}
+      ]},
+      {question: "Switch-case biasanya dipasangkan dengan kata kunci...", answers: [
+        {text:"break", correct:true},
+        {text:"return", correct:false},
+        {text:"continue", correct:false},
+        {text:"exit", correct:false}
+      ]},
+      {question: "Nested loop artinya...", answers: [
+        {text:"Looping tanpa henti", correct:false},
+        {text:"Loop di dalam loop", correct:true},
+        {text:"Percabangan dalam loop", correct:false},
+        {text:"Loop tanpa kondisi", correct:false}
+      ]},
+      {question: "Jika kondisi pada if bernilai FALSE, maka...", answers: [
+        {text:"Statement if tetap dijalankan", correct:false},
+        {text:"Statement dalam if dilewati", correct:true},
+        {text:"Program berhenti", correct:false},
+        {text:"Otomatis masuk ke switch", correct:false}
+      ]},
+      {question: "Struktur dasar algoritma terdiri dari...", answers: [
+        {text:"Input, Proses, Output", correct:false},
+        {text:"Sequential, Selection, Looping", correct:true},
+        {text:"Deklarasi, Implementasi, Testing", correct:false},
+        {text:"Kelas, Objek, Method", correct:false}
+      ]},
+      {question: "Apa hasil dari if(5 > 10){System.out.print('A');}else{System.out.print('B');}", answers: [
+        {text:"A", correct:false},
+        {text:"B", correct:true},
+        {text:"AB", correct:false},
+        {text:"Error", correct:false}
+      ]},
+      {question: "Loop yang minimal dijalankan sekali meskipun kondisi salah adalah...", answers: [
+        {text:"for", correct:false},
+        {text:"while", correct:false},
+        {text:"do..while", correct:true},
+        {text:"nested loop", correct:false}
+      ]},
+      {question: "Jika kita ingin memeriksa banyak kondisi nilai (range), lebih cocok pakai...", answers: [
+        {text:"if-else if", correct:true},
+        {text:"switch-case", correct:false},
+        {text:"for loop", correct:false},
+        {text:"do..while", correct:false}
+      ]},
+      {question: "Apa fungsi 'increment' pada loop?", answers: [
+        {text:"Menentukan kondisi awal", correct:false},
+        {text:"Menghentikan loop", correct:false},
+        {text:"Menambah nilai variabel kontrol", correct:true},
+        {text:"Membuat percabangan", correct:false}
+      ]},
+      {question: "Apa hasil dari switch(x) dengan x=2 jika case 2 tidak punya break?", answers: [
+        {text:"Hanya menjalankan case 2", correct:false},
+        {text:"Menjalankan case 2 dan lanjut ke case berikutnya", correct:true},
+        {text:"Error karena tidak ada break", correct:false},
+        {text:"Program berhenti", correct:false}
+      ]},
+      // ---- Tambahan soal 16 - 30 ----
+      {question: "Operator perbandingan dalam kondisi if menghasilkan nilai...", answers: [
+        {text:"Integer", correct:false},
+        {text:"Boolean", correct:true},
+        {text:"String", correct:false},
+        {text:"Char", correct:false}
+      ]},
+      {question: "Apa hasil dari while(false){System.out.print('X');}?", answers: [
+        {text:"X sekali", correct:false},
+        {text:"Tidak ada output", correct:true},
+        {text:"X tanpa henti", correct:false},
+        {text:"Error", correct:false}
+      ]},
+      {question: "Apa arti i++ dalam perulangan?", answers: [
+        {text:"Menambah i dengan 2", correct:false},
+        {text:"Menambah i dengan 1", correct:true},
+        {text:"Mengurangi i dengan 1", correct:false},
+        {text:"Tidak berubah", correct:false}
+      ]},
+      {question: "Dalam switch-case, bagian default dijalankan ketika...", answers: [
+        {text:"Semua case cocok", correct:false},
+        {text:"Tidak ada case cocok", correct:true},
+        {text:"Case pertama cocok", correct:false},
+        {text:"Error pada case", correct:false}
+      ]},
+      {question: "Apa hasil dari for(int i=0;i<5;i+=2){System.out.print(i);}?", answers: [
+        {text:"024", correct:true},
+        {text:"01234", correct:false},
+        {text:"12345", correct:false},
+        {text:"02468", correct:false}
+      ]},
+      {question: "Jika di dalam loop kita gunakan 'break', maka...", answers: [
+        {text:"Loop langsung berhenti", correct:true},
+        {text:"Loop skip satu iterasi", correct:false},
+        {text:"Loop terus jalan", correct:false},
+        {text:"Error", correct:false}
+      ]},
+      {question: "Jika di dalam loop kita gunakan 'continue', maka...", answers: [
+        {text:"Loop berhenti total", correct:false},
+        {text:"Melanjutkan ke iterasi berikutnya", correct:true},
+        {text:"Mengulang dari awal", correct:false},
+        {text:"Keluar dari program", correct:false}
+      ]},
+      {question: "Apakah if bisa ditulis tanpa else?", answers: [
+        {text:"Tidak bisa", correct:false},
+        {text:"Bisa", correct:true},
+        {text:"Harus pakai switch", correct:false},
+        {text:"Hanya pada nested if", correct:false}
+      ]},
+      {question: "Apa hasil dari if(true){System.out.print('OK');}?", answers: [
+        {text:"Tidak ada output", correct:false},
+        {text:"OK", correct:true},
+        {text:"Error", correct:false},
+        {text:"True", correct:false}
+      ]},
+      {question: "Jika variabel x=7, apa output dari if(x%2==0){System.out.print('Genap');}else{System.out.print('Ganjil');}", answers: [
+        {text:"Genap", correct:false},
+        {text:"Ganjil", correct:true},
+        {text:"Error", correct:false},
+        {text:"Tidak ada output", correct:false}
+      ]},
+      {question: "Loop bersarang biasanya dipakai untuk...", answers: [
+        {text:"Membuat pola/matriks", correct:true},
+        {text:"Membuat kondisi if", correct:false},
+        {text:"Menghentikan loop", correct:false},
+        {text:"Deklarasi variabel", correct:false}
+      ]},
+      {question: "Apa yang terjadi jika lupa menulis increment pada for loop?", answers: [
+        {text:"Loop tetap berhenti normal", correct:false},
+        {text:"Bisa terjadi infinite loop", correct:true},
+        {text:"Tidak ada output", correct:false},
+        {text:"Error langsung", correct:false}
+      ]},
+      {question: "Percabangan bisa digunakan untuk...", answers: [
+        {text:"Mengulang kode", correct:false},
+        {text:"Memilih jalur eksekusi", correct:true},
+        {text:"Deklarasi variabel", correct:false},
+        {text:"Membuat kelas", correct:false}
+      ]},
+      {question: "Apa hasil dari int i=1; do{System.out.print(i);i++;}while(i<1);", answers: [
+        {text:"Tidak ada output", correct:false},
+        {text:"1", correct:true},
+        {text:"Error", correct:false},
+        {text:"Loop tanpa henti", correct:false}
+      ]},
+      {question: "Dalam Java, kondisi pada if harus berupa...", answers: [
+        {text:"Angka", correct:false},
+        {text:"Boolean", correct:true},
+        {text:"String", correct:false},
+        {text:"Char", correct:false}
+      ]}
+    ];
+
+    // ========== Fungsi Shuffle ==========
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // ========== Variabel Global ==========
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextButton = document.getElementById("next-btn");
+    const scoreDisplay = document.getElementById("score");
+    const highscoreDisplay = document.getElementById("highscore");
+    const timerDisplay = document.getElementById("time");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 15;
+    let timer;
+    let highscore = localStorage.getItem("pboHighScore") || 0;
+
+    // ========== Fungsi Kuis ==========
+    function startQuiz() {
+      questions = shuffleArray(questions); 
+      currentQuestionIndex = 0;
+      score = 0;
+      nextButton.innerHTML = "Pertanyaan Selanjutnya ➡️";
+      scoreDisplay.innerHTML = "";
+      showHighScore();
+      showQuestion();
+    }
+
+    function showQuestion() {
+      resetState();
+      startTimer();
+
+      let currentQuestion = questions[currentQuestionIndex];
+      let questionNo = currentQuestionIndex + 1;
+      questionElement.innerHTML = questionNo + ". " + currentQuestion.question;
+
+      currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerHTML = answer.text;
+        answerButtons.appendChild(button);
+        if (answer.correct) {
+          button.dataset.correct = answer.correct;
+        }
+        button.addEventListener("click", selectAnswer);
+      });
+    }
+
+    function resetState() {
+      clearInterval(timer);
+      timeLeft = 15;
+      timerDisplay.innerHTML = timeLeft;
+      nextButton.style.display = "none";
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+
+    function selectAnswer(e) {
+      clearInterval(timer);
+      const selectedBtn = e.target;
+      const isCorrect = selectedBtn.dataset.correct === "true";
+      if (isCorrect) {
+        selectedBtn.classList.add("correct");
+        score++;
+      } else {
+        selectedBtn.classList.add("wrong");
+      }
+
+      Array.from(answerButtons.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+          button.classList.add("correct");
+        }
+        button.disabled = true;
+      });
+      nextButton.style.display = "block";
+    }
+
+    function showScore() {
+      resetState();
+      questionElement.innerHTML = `Kuis selesai! 🎉`;
+      scoreDisplay.innerHTML = `Skor Kamu: ${score} dari ${questions.length}`;
+
+      if (score > highscore) {
+        highscore = score;
+        localStorage.setItem("pboHighScore", highscore);
+        highscoreDisplay.innerHTML = `🏆 High Score Baru: ${highscore}`;
+      } else {
+        showHighScore();
+      }
+
+      nextButton.innerHTML = "Main Lagi 🔄";
+      nextButton.style.display = "block";
+    }
+
+    function handleNextButton() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    function startTimer() {
+      timer = setInterval(() => {
+        timeLeft--;
+        timerDisplay.innerHTML = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          nextButton.style.display = "block";
+          Array.from(answerButtons.children).forEach(button => button.disabled = true);
+        }
+      }, 1000);
+    }
+
+    function showHighScore() {
+      highscoreDisplay.innerHTML = `🏆 High Score: ${highscore}`;
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (currentQuestionIndex < questions.length) {
+        handleNextButton();
+      } else {
+        startQuiz();
+      }
+    });
+
+    startQuiz();
+  </script>
+</body>
+</html>
